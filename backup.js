@@ -1,5 +1,5 @@
 (function () {
-  const KEYS = ['entries', 'order', 'measures', 'height'];
+  const KEYS = ['entries', 'order', 'measures', 'height', 'habits', 'targets'];
 
   const css = document.createElement('style');
   css.textContent =

@@ -30,6 +30,14 @@
   .btns button:disabled { opacity: 0.35; }
   #reset { margin-top: 24px; background: none; color: #777; border: 1px solid #333;
            border-radius: 8px; padding: 8px 12px; font-size: 12px; }
+  #setup { display: none; width: 100%; max-width: 900px; padding: 20px 12px 40px; box-sizing: border-box; }
+  #setup h2 { margin: 0 0 8px; font-size: 20px; }
+  #setup p { margin: 0 0 16px; font-size: 14px; color: #999; }
+  #setup input { display: block; width: 100%; box-sizing: border-box; margin-bottom: 10px;
+                 padding: 12px; font-size: 16px; background: #1c1c1c; color: #ddd;
+                 border: 1px solid #444; border-radius: 10px; }
+  #setup button { width: 100%; margin-top: 10px; padding: 14px; font-size: 16px;
+                  background: #e8e8e8; color: #111; border: none; border-radius: 10px; }
 </style>
 </head>
 <body>
@@ -43,6 +51,15 @@
   <image id="img" href="picture.jpg" width="576" height="1024" mask="url(#open)"/>
   <g id="lines" fill="none" stroke="none"></g>
 </svg>
+<div id="setup">
+  <h2>Що ти хочеш змінити?</h2>
+  <p>Запиши 10 звичок, тем чи речей, які ти хочеш набути або від яких хочеш позбутися.</p>
+  <div id="setupFields"></div>
+  <h2 style="margin-top:24px">Зріст і цілі замірів</h2>
+  <p>Вкажи свій зріст і цілі, до яких хочеш прийти. Їх можна змінити пізніше.</p>
+  <div id="setupTargets"></div>
+  <button id="setupGo">Почати</button>
+</div>
 <div id="label"></div>
 <div id="panel">
   <div id="nav">
@@ -59,7 +76,7 @@ const K = Math.SQRT1_2;
 const ELONG = 3;
 const LOCK_OLD_DAYS = true;   // дні старші за вчорашній заблоковані
 
-const HABITS = [
+let HABITS = [
   ["Нікотин", "Легені сьогодні дихали чистим повітрям? 🫁"],
   ["Алкоголь", "Сьогодні голова ясна, а склянка порожня? 🥂"],
   ["Цукор", "Солодке сьогодні не здобуло перемоги над тобою? 🍬"],
@@ -71,6 +88,55 @@ const HABITS = [
   ["Спорт", "Тіло сьогодні отримало своє: рух, піт, пульс? 💪"],
   ["Англійська", "Англійська сьогодні почула тебе хоч 10 хвилин? 🇬🇧"]
 ];
+try { const saved = JSON.parse(localStorage.getItem("habits")); if (Array.isArray(saved) && saved.length === 10) HABITS = saved; } catch (e) {}
+
+(function () {
+  let has = false;
+  try { const sv = JSON.parse(localStorage.getItem('habits')); has = Array.isArray(sv) && sv.length === 10; } catch (e) {}
+  if (has) return;
+  document.getElementById('pic').style.display = 'none';
+  document.getElementById('label').style.display = 'none';
+  document.getElementById('panel').style.display = 'none';
+  document.getElementById('setup').style.display = 'block';
+  const box = document.getElementById('setupFields');
+  for (let i = 0; i < 10; i++) {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = (i + 1) + '.';
+    inp.maxLength = 30;
+    box.appendChild(inp);
+  }
+  const TF = [['height','Зріст, см'],['weight','Ціль: вага, кг'],['waist','Ціль: талія, см'],
+              ['neck','Ціль: шия, см'],['shoulders','Ціль: плечі, см'],['chest','Ціль: груди, см'],
+              ['biceps','Ціль: біцепс, см'],['bellyR','Ціль: живіт розслаблений, см'],
+              ['bellyT','Ціль: живіт напружений, см']];
+  const tbox = document.getElementById('setupTargets');
+  TF.forEach(f => {
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.step = 'any'; inp.inputMode = 'decimal';
+    inp.placeholder = f[1]; inp.dataset.key = f[0];
+    tbox.appendChild(inp);
+  });
+  document.getElementById('setupGo').onclick = () => {
+    const names = Array.from(box.querySelectorAll('input')).map(x => x.value.trim());
+    if (names.some(n => !n)) { alert('Заповни всі 10 полів.'); return; }
+    const tv = {};
+    let bad = false;
+    tbox.querySelectorAll('input').forEach(x => {
+      const v = Number(x.value);
+      if (!(v > 0)) bad = true; else tv[x.dataset.key] = v;
+    });
+    if (bad) { alert('Заповни зріст і всі цілі числами.'); return; }
+    if (tv.height < 100 || tv.height > 250) { alert('Перевір зріст.'); return; }
+    localStorage.setItem('height', String(tv.height));
+    delete tv.height;
+    localStorage.setItem('targets', JSON.stringify(tv));
+    localStorage.removeItem('measures');
+    localStorage.setItem('habits', JSON.stringify(names.map(n => [n, ''])));
+    localStorage.removeItem('entries');
+    location.reload();
+  };
+})();
 
 function clipAxis(poly, axis, val, keepGreater) {
   const out = [];

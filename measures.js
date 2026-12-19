@@ -1,6 +1,15 @@
 (function () {
-  const TARGET = { weight: 87, waist: 87, neck: 43, shoulders: 130, chest: 112, biceps: 40,
+  let TARGET = { weight: 87, waist: 87, neck: 43, shoulders: 130, chest: 112, biceps: 40,
                    bellyR: 95, bellyT: 92, shW: 1.49, chW: 1.29, wH: 0.48, navy: 20 };
+  try { const t = JSON.parse(localStorage.getItem('targets')); if (t && typeof t === 'object') TARGET = Object.assign(TARGET, t); } catch (e) {}
+  (function () {
+    const h = Number(localStorage.getItem('height')) || 181;
+    if (TARGET.waist > 0) {
+      TARGET.shW = TARGET.shoulders / TARGET.waist;
+      TARGET.chW = TARGET.chest / TARGET.waist;
+      TARGET.wH = TARGET.waist / h;
+    }
+  })();
   // [ключ, назва, одиниця, знаків після коми, напрямок: min = менше краще, max = більше краще]
   const ROWS = [
     ['weight', 'Вага', 'кг', 1, 'min'],
