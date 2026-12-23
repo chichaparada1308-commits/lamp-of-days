@@ -100,3 +100,17 @@
   ready = true;
   if (!setup) open(1, false);
 })();
+
+// Звуки кнопок: sound/0.mp3 (слиз), 1.mp3 (дерево), 2.mp3 (метал).
+(function () {
+  const sounds = [0, 1, 2].map(n => new Audio('sound/' + n + '.mp3'));
+  // true = спрацювати раніше, ніж список перемалюється після натискання
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#list .btns button');
+    if (!b) return;
+    const s = sounds[Number(b.textContent)];
+    if (!s) return;
+    sounds.forEach(a => { a.pause(); a.currentTime = 0; });
+    s.play().catch(() => {});
+  }, true);
+})();
