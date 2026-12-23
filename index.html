@@ -21,7 +21,7 @@
   .row { display: flex; align-items: center; justify-content: space-between; gap: 10px;
          padding: 10px 0; border-bottom: 1px solid #222; }
   .q { flex: 1; font-size: 15px; }
-  .q b { display: block; font-size: 12px; color: #888; font-weight: normal; }
+  .q b { display: block; font-size: 17px; color: #eee; font-weight: normal; margin-bottom: 2px; }
   .q .sub { display: block; font-size: 11px; color: #777; margin-top: 2px; }
   .btns { display: flex; gap: 6px; }
   .btns button { width: 42px; height: 42px; border-radius: 10px; border: 1px solid #444;
@@ -309,7 +309,7 @@ function renderList() {
   HABITS.forEach((h, i) => {
     const row = document.createElement('div'); row.className = 'row';
     const q = document.createElement('div'); q.className = 'q';
-    q.innerHTML = '<b>' + h[0] + '</b>' + h[1] +
+    q.innerHTML = '<b>' + String(h[0]).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</b>' + (h[1] || '') +
       '<span class="sub">бали: ' + res[i].score + ' / 100 · серія: ' + res[i].streak + ' · бонус +' + Math.min(5, Math.floor(res[i].streak / 10) + 1) + ' через ' + (10 - res[i].streak % 10) + ' дн.</span>';
     const btns = document.createElement('div'); btns.className = 'btns';
     [0, 1, 2].forEach(n => {
@@ -350,6 +350,7 @@ renderList();
 refresh();
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+<script src="video.js"></script>
 <script src="measures.js"></script>
 <script src="backup.js"></script>
 </body>
