@@ -48,6 +48,50 @@
   let ready = false;   // стає true після запуску застосунку
   let timer;
 
+  // фонова музика: свій трек для кожної групи етапів
+  const music = new Audio();
+  music.loop = true;
+  music.volume = 0.3;    // тихо, щоб було чути звуки кнопок
+
+  const mute = document.createElement('button');
+  mute.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:50;width:48px;height:48px;' +
+    'border-radius:50%;border:1px solid #444;background:#1c1c1c;color:#ddd;font-size:22px';
+  if (setup) mute.style.display = 'none';
+  document.body.appendChild(mute);
+
+  const isMuted = () => localStorage.getItem('muted') === '1';
+
+  function track() {
+    if (stage <= 4) return '2-3-4';
+    if (stage <= 6) return '5-6';
+    if (stage <= 8) return '7-8';
+    if (stage <= 10) return '9-10';
+    return '11';
+  }
+
+  function updateMusic() {
+    mute.textContent = isMuted() ? '🔇' : '🔊';
+    // тиша під час відео, у фоні та коли вимкнено кнопкою
+    if (setup || isMuted() || document.hidden || screen.style.display !== 'none') {
+      music.pause();
+      return;
+    }
+    const src = 'music/' + track() + '.mp3';
+    if (music.getAttribute('src') !== src) music.src = src;
+    if (music.paused) music.play().catch(() => {});
+  }
+
+  mute.onclick = () => {
+    localStorage.setItem('muted', isMuted() ? '0' : '1');
+    updateMusic();
+  };
+  // браузер може дозволити звук лише після першого дотику
+  document.addEventListener('click', updateMusic);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) video.pause();
+    updateMusic();
+  });
+
   function tryPlay() {
     play.style.display = 'none';
     // якщо браузер не дозволяє звук без дотику, показуємо кнопку
@@ -60,12 +104,14 @@
     if (isNew) timer = setTimeout(() => { banner.style.display = 'none'; }, 3000);
     screen.style.display = 'block';
     video.src = 'video/' + n + '.mp4';
+    updateMusic();
     tryPlay();
   }
 
   function close() {
     video.pause();
     screen.style.display = 'none';
+    updateMusic();
   }
 
   video.onended = close;
@@ -94,11 +140,13 @@
       localStorage.setItem('shown', TODAY);
       showStage();
     }
+    if (ready) updateMusic();
   };
 
   refresh();
   ready = true;
   if (!setup) open(1, false);
+  updateMusic();
 })();
 
 // Звуки кнопок: sound/0.mp3 (слиз), 1.mp3 (дерево), 2.mp3 (метал).
